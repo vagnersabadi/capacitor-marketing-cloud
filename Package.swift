@@ -26,6 +26,10 @@ let package = Package(
                 .product(name: "PushFeatureSDK", package: "push-feature-sdk-ios"),
                 .product(name: "InboxFeatureSDK", package: "inbox-feature-sdk-ios")
             ],
-            path: "ios/Sources/MarketingCloudPlugin")
+            path: "ios/Sources/MarketingCloudPlugin"),
+        .testTarget(
+            name: "MarketingCloudPluginTests",
+            dependencies: ["MarketingCloudPlugin"],
+            path: "ios/Tests/MarketingCloudPluginTests")
     ]
 )
