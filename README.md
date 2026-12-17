@@ -9,10 +9,12 @@ Capacitor 9 plugin for Salesforce Marketing Cloud Engagement (MobilePush): push,
 Early draft (0.1.0), not published.
 
 - The TypeScript code builds and passes ESLint.
-- **The Android and iOS code has not been compiled or run.** It was written against the public signatures of Marketing Cloud SDK 12.
+- The Android code builds (debug and release) with Marketing Cloud SDK 12.
+- The iOS code builds with Marketing Cloud SDK 12 through Swift Package Manager. CocoaPods has not been tested.
+- **The native code has not been run on a device, simulator or emulator yet.**
 - Not included yet: In-App Messaging, geofence/beacon, analytics controls and custom events, the `registrationUpdated` event, example app and tests.
 
-Requirements: Capacitor 9, Node 24+, Android minSdk 26 and compileSdk 37, iOS 16+ with Xcode 27.
+Requirements: Capacitor 9, Node 24+, Android minSdk 26 and compileSdk 37, iOS 16+. Built with Xcode 26.5; other versions have not been tested.
 
 ## Install (local, while unpublished)
 
