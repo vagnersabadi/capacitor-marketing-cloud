@@ -13,12 +13,12 @@ object MarketingCloudPush {
     @JvmStatic
     fun handleMessage(message: RemoteMessage): Boolean {
         if (!PushMessageManager.isMarketingCloudPush(message)) return false
-        PushFeature.requestSdk { it.pushMessageManager.handleMessage(message) }
+        PushFeature.requestSdk { it.getPushMessageManager().handleMessage(message) }
         return true
     }
 
     @JvmStatic
     fun onNewToken(token: String) {
-        PushFeature.requestSdk { it.pushMessageManager.setPushToken(token) }
+        PushFeature.requestSdk { it.getPushMessageManager().setPushToken(token) }
     }
 }

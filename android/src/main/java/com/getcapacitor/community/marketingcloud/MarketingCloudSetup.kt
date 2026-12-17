@@ -89,14 +89,14 @@ internal object MarketingCloudSetup {
         configured = true
 
         PushFeature.requestSdk { feature ->
-            feature.notificationManager.registerNotificationMessageDisplayedListener(
+            feature.getNotificationManager().registerNotificationMessageDisplayedListener(
                 NotificationManager.NotificationMessageDisplayedListener { message ->
                     MarketingCloudEvents.emit("notificationReceived", MarketingCloudEvents.payload(message))
                 },
             )
         }
         InboxFeature.requestSdk { feature ->
-            feature.inboxMessageManager.registerInboxResponseListener(
+            feature.getInboxMessageManager().registerInboxResponseListener(
                 InboxMessageManager.InboxResponseListener { _, _ -> MarketingCloudEvents.emit("inboxUpdated") },
             )
         }

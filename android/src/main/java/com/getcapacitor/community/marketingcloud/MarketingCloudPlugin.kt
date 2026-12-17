@@ -117,7 +117,7 @@ class MarketingCloudPlugin : Plugin() {
 
     private fun inbox(call: PluginCall, block: (InboxMessageManager) -> Unit) {
         if (ready(call)) {
-            InboxFeature.requestSdk { feature -> guard(call) { block(feature.inboxMessageManager) } }
+            InboxFeature.requestSdk { feature -> guard(call) { block(feature.getInboxMessageManager()) } }
         }
     }
 
@@ -147,24 +147,24 @@ class MarketingCloudPlugin : Plugin() {
 
     @PluginMethod
     fun enablePush(call: PluginCall) = push(call) {
-        it.pushMessageManager.enablePush()
+        it.getPushMessageManager().enablePush()
         call.resolve()
     }
 
     @PluginMethod
     fun disablePush(call: PluginCall) = push(call) {
-        it.pushMessageManager.disablePush()
+        it.getPushMessageManager().disablePush()
         call.resolve()
     }
 
     @PluginMethod
     fun isPushEnabled(call: PluginCall) = push(call) {
-        call.resolve(JSObject().put("enabled", it.pushMessageManager.isPushEnabled))
+        call.resolve(JSObject().put("enabled", it.getPushMessageManager().isPushEnabled()))
     }
 
     @PluginMethod
     fun getSystemToken(call: PluginCall) = push(call) {
-        call.resolve(JSObject().put("token", it.pushMessageManager.pushToken ?: JSObject.NULL))
+        call.resolve(JSObject().put("token", it.getPushMessageManager().getPushToken() ?: JSObject.NULL))
     }
 
     // endregion
@@ -250,10 +250,10 @@ class MarketingCloudPlugin : Plugin() {
     @PluginMethod
     fun getMessages(call: PluginCall) = inbox(call) { manager ->
         val messages = when (call.getString("filter", "all")) {
-            "unread" -> manager.unreadMessages
-            "read" -> manager.readMessages
-            "deleted" -> manager.deletedMessages
-            else -> manager.messages
+            "unread" -> manager.getUnreadMessages()
+            "read" -> manager.getReadMessages()
+            "deleted" -> manager.getDeletedMessages()
+            else -> manager.getMessages()
         }
         val result = JSArray()
         messages.forEach { result.put(serialize(it)) }
@@ -263,10 +263,10 @@ class MarketingCloudPlugin : Plugin() {
     @PluginMethod
     fun getMessageCount(call: PluginCall) = inbox(call) { manager ->
         val count = when (call.getString("filter", "all")) {
-            "unread" -> manager.unreadMessageCount
-            "read" -> manager.readMessageCount
-            "deleted" -> manager.deletedMessageCount
-            else -> manager.messageCount
+            "unread" -> manager.getUnreadMessageCount()
+            "read" -> manager.getReadMessageCount()
+            "deleted" -> manager.getDeletedMessageCount()
+            else -> manager.getMessageCount()
         }
         call.resolve(JSObject().put("count", count))
     }
@@ -305,7 +305,7 @@ class MarketingCloudPlugin : Plugin() {
     fun trackMessageOpened(call: PluginCall) {
         val id = required(call, "id") ?: return
         inbox(call) { manager ->
-            val message = manager.messages.firstOrNull { it.id == id }
+            val message = manager.getMessages().firstOrNull { it.id == id }
             if (message == null) {
                 call.reject("Message not found")
             } else {
