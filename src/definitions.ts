@@ -1,0 +1,119 @@
+import type { PermissionState, PluginListenerHandle } from '@capacitor/core';
+
+declare module '@capacitor/cli' {
+  export interface PluginsConfig {
+    /**
+     * The SDK is initialised natively at app launch with these values.
+     */
+    MarketingCloud?: {
+      appId?: string;
+      accessToken?: string;
+      /** Tenant specific endpoint. */
+      serverUrl?: string;
+      mid?: string;
+      /** @default true */
+      analyticsEnabled?: boolean;
+      /** @default false */
+      piAnalyticsEnabled?: boolean;
+      /** @default false */
+      delayRegistrationUntilContactKeyIsSet?: boolean;
+      /** @default true */
+      markMessageReadOnInboxNotificationOpen?: boolean;
+      /** Android: drawable or mipmap resource name of the notification small icon. */
+      androidSmallIcon?: string;
+      /**
+       * iOS: set to false when another plugin must handle notifications.
+       *
+       * @default true
+       */
+      iosHandleNotifications?: boolean;
+    };
+  }
+}
+
+export interface PermissionStatus {
+  notifications: PermissionState;
+}
+
+export interface NotificationPayload {
+  id?: string;
+  title?: string;
+  body?: string;
+  url?: string;
+  customKeys?: { [key: string]: string };
+}
+
+export interface UrlActionEvent {
+  url: string;
+  /** Source reported by the native SDK, such as `action`, `cloudPage` or `url`. */
+  type: string;
+}
+
+export interface InboxMessage {
+  id: string;
+  subject?: string;
+  subtitle?: string;
+  body?: string;
+  url?: string;
+  imageUrl?: string;
+  customKeys?: { [key: string]: string };
+  /** ISO 8601. */
+  sentAt?: string;
+  read: boolean;
+  deleted: boolean;
+}
+
+export type InboxFilter = 'all' | 'unread' | 'read' | 'deleted';
+
+export type LogLevel = 'debug' | 'warn' | 'error' | 'none';
+
+export interface MarketingCloudPlugin {
+  /** Ask for permission to show notifications and, on iOS, register for remote notifications. */
+  requestPermissions(): Promise<PermissionStatus>;
+  checkPermissions(): Promise<PermissionStatus>;
+  enablePush(): Promise<void>;
+  disablePush(): Promise<void>;
+  isPushEnabled(): Promise<{ enabled: boolean }>;
+  /** FCM token on Android, APNs token on iOS. */
+  getSystemToken(): Promise<{ token: string | null }>;
+
+  setContactKey(options: { contactKey: string }): Promise<void>;
+  getContactKey(): Promise<{ contactKey: string | null }>;
+  setAttribute(options: { key: string; value: string }): Promise<void>;
+  clearAttribute(options: { key: string }): Promise<void>;
+  getAttributes(): Promise<{ attributes: { [key: string]: string } }>;
+  addTags(options: { tags: string[] }): Promise<void>;
+  removeTags(options: { tags: string[] }): Promise<void>;
+  getTags(): Promise<{ tags: string[] }>;
+
+  /** Fetch messages from the server. The server may throttle frequent calls. */
+  refreshInbox(): Promise<{ successful: boolean }>;
+  getMessages(options?: { filter?: InboxFilter }): Promise<{ messages: InboxMessage[] }>;
+  getMessageCount(options?: { filter?: InboxFilter }): Promise<{ count: number }>;
+  markRead(options: { id: string }): Promise<void>;
+  markDeleted(options: { id: string }): Promise<void>;
+  markAllRead(): Promise<void>;
+  markAllDeleted(): Promise<void>;
+  trackMessageOpened(options: { id: string }): Promise<void>;
+
+  getDeviceId(): Promise<{ deviceId: string | null }>;
+  setLogLevel(options: { level: LogLevel }): Promise<void>;
+  /** Raw diagnostic state of the native SDK, as a JSON string. */
+  getSdkState(): Promise<{ state: string }>;
+
+  /** A push notification arrived. */
+  addListener(
+    eventName: 'notificationReceived',
+    listenerFunc: (notification: NotificationPayload) => void,
+  ): Promise<PluginListenerHandle>;
+  /** The user tapped a notification. */
+  addListener(
+    eventName: 'notificationOpened',
+    listenerFunc: (notification: NotificationPayload) => void,
+  ): Promise<PluginListenerHandle>;
+  /** The SDK asks the app to open a URL. */
+  addListener(eventName: 'urlAction', listenerFunc: (event: UrlActionEvent) => void): Promise<PluginListenerHandle>;
+  /** The inbox changed. Call `getMessages()` again. */
+  addListener(eventName: 'inboxUpdated', listenerFunc: () => void): Promise<PluginListenerHandle>;
+  removeAllListeners(): Promise<void>;
+}
