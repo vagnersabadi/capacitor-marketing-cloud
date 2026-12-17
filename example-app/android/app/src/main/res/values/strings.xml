@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Marketing Cloud Example</string>
+    <string name="title_activity_main">Marketing Cloud Example</string>
+    <string name="package_name">com.getcapacitor.community.marketingcloud.example</string>
+    <string name="custom_url_scheme">com.getcapacitor.community.marketingcloud.example</string>
+</resources>

@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+
+# Real credentials stay on this machine.
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+*.p8
+
+# Written by `cap sync` with the resolved credentials.
+capacitor.config.json
+!/capacitor.config.json

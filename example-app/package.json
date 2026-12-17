@@ -1,0 +1,24 @@
+{
+  "name": "marketing-cloud-example-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Example app for @capacitor-community/salesforce-marketing-cloud",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "sync": "npm run build && cap sync",
+    "plugin:update": "npm --prefix .. run build && npm uninstall @capacitor-community/salesforce-marketing-cloud && npm install file:.. && npm run sync"
+  },
+  "dependencies": {
+    "@capacitor-community/salesforce-marketing-cloud": "file:..",
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.0"
+  }
+}

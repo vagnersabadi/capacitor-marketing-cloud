@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Marketing Cloud Example</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Marketing Cloud Example</h1>
+      <button id="check-all" class="primary">Run read-only checks</button>
+      <section>
+        <label>Contact key <input id="contactKey" value="example-contact" autocapitalize="off" /></label>
+        <label>Tag <input id="tag" value="example-tag" autocapitalize="off" /></label>
+        <label>Inbox message id <input id="messageId" autocapitalize="off" /></label>
+      </section>
+      <section id="buttons"></section>
+    </main>
+    <section id="output">
+      <header><h2>Log</h2><button id="clear">Clear</button></header>
+      <pre id="log"></pre>
+    </section>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
