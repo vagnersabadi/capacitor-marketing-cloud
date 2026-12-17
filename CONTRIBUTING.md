@@ -35,6 +35,12 @@ Build and validate the web and native projects.
 
 This is useful to run in CI to verify that the plugin builds for all platforms.
 
+#### `npm test` / `npm run test:ios`
+
+`npm test` checks that every documented method exists on Android, iOS and web. Run `npm run build` first. The Android unit tests run as part of `npm run verify:android`.
+
+`npm run test:ios` runs the iOS unit tests on the iPhone 17 simulator. Set `IOS_TEST_DESTINATION` to use another one.
+
 #### `npm run lint` / `npm run fmt`
 
 Check formatting and code quality, autoformat/autofix if possible.
