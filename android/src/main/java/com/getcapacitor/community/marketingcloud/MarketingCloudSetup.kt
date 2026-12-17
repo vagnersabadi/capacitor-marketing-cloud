@@ -25,10 +25,16 @@ internal object MarketingCloudSetup {
     var configured = false
         private set
 
+    private var accessToken = ""
+
+    /** Hides the access token, which the SDK includes in its diagnostic output. */
+    fun redact(text: String, secret: String = accessToken): String =
+        if (secret.isEmpty()) text else text.replace(secret, "***")
+
     fun initialize(context: Context) {
         val config = readConfig(context) ?: return
         val appId = config.optString("appId")
-        val accessToken = config.optString("accessToken")
+        accessToken = config.optString("accessToken")
         val serverUrl = config.optString("serverUrl")
         if (appId.isEmpty() || accessToken.isEmpty() || serverUrl.isEmpty()) {
             Log.w("MarketingCloud", "appId, accessToken and serverUrl are required in capacitor.config")

@@ -33,9 +33,30 @@ import java.util.TimeZone
 )
 class MarketingCloudPlugin : Plugin() {
 
-    private companion object {
+    internal companion object {
         // Marks a tap as delivered, without touching extras that belong to other plugins.
-        const val EXTRA_CONSUMED = "com.getcapacitor.community.marketingcloud.CONSUMED"
+        private const val EXTRA_CONSUMED = "com.getcapacitor.community.marketingcloud.CONSUMED"
+
+        fun serialize(message: InboxMessage): JSObject {
+            val keys = JSObject()
+            message.customKeys?.forEach { keys.put(it.key, it.value) }
+            return JSObject()
+                .put("id", message.id)
+                .put("subject", message.subject?.text)
+                .put("subtitle", message.subtitle?.text)
+                .put("body", message.inboxMessage?.text)
+                .put("url", message.action?.value)
+                .put("imageUrl", message.media?.url)
+                .put("customKeys", keys)
+                .put("sentAt", message.sendDateUtc?.let { iso(it) })
+                .put("read", message.read)
+                .put("deleted", message.deleted)
+        }
+
+        fun iso(date: Date): String =
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+                .apply { timeZone = TimeZone.getTimeZone("UTC") }
+                .format(date)
     }
 
     override fun load() {
@@ -315,27 +336,6 @@ class MarketingCloudPlugin : Plugin() {
         }
     }
 
-    private fun serialize(message: InboxMessage): JSObject {
-        val keys = JSObject()
-        message.customKeys?.forEach { keys.put(it.key, it.value) }
-        return JSObject()
-            .put("id", message.id)
-            .put("subject", message.subject?.text)
-            .put("subtitle", message.subtitle?.text)
-            .put("body", message.inboxMessage?.text)
-            .put("url", message.action?.value)
-            .put("imageUrl", message.media?.url)
-            .put("customKeys", keys)
-            .put("sentAt", message.sendDateUtc?.let { iso(it) })
-            .put("read", message.read)
-            .put("deleted", message.deleted)
-    }
-
-    private fun iso(date: Date): String =
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
-            .apply { timeZone = TimeZone.getTimeZone("UTC") }
-            .format(date)
-
     // endregion
 
     // region Diagnostics
@@ -367,7 +367,7 @@ class MarketingCloudPlugin : Plugin() {
 
     @PluginMethod
     fun getSdkState(call: PluginCall) = core(call) {
-        call.resolve(JSObject().put("state", it.getSdkState().toString()))
+        call.resolve(JSObject().put("state", MarketingCloudSetup.redact(it.getSdkState().toString())))
     }
 
     // endregion

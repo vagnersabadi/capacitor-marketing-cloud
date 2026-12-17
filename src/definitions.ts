@@ -101,7 +101,7 @@ export interface MarketingCloudPlugin {
   /**
    * Raw diagnostic state of the native SDK, as text. It is JSON on Android, but not always valid JSON on iOS.
    *
-   * It can contain the access token and device identifiers: do not log it in production.
+   * The access token is masked, but the text still contains device and contact identifiers: do not log it in production.
    */
   getSdkState(): Promise<{ state: string }>;
 

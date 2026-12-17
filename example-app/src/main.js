@@ -20,7 +20,7 @@ async function run(name, call) {
 
 const checks = {
   checkPermissions: () => MarketingCloud.checkPermissions(),
-  // The raw state can contain the access token: log a summary only. On iOS it is not always valid JSON.
+  // The raw state contains device and contact identifiers: log a summary only. On iOS it is not always valid JSON.
   getSdkState: async () => {
     const { state } = await MarketingCloud.getSdkState();
     try {

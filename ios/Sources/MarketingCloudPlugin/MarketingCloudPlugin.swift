@@ -39,6 +39,7 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     private var configured = false
+    private var accessToken = ""
     private let notificationHandler = MarketingCloudNotificationHandler()
 
     override public func load() {
@@ -94,6 +95,7 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
             .setInboxFeature(config: inbox)
             .build()
 
+        self.accessToken = accessToken
         configured = true
         SFMCSdk.initializeSdk(sdkConfig) { [weak self] statuses in
             for status in statuses where status.initStatus != .success {
@@ -414,7 +416,12 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func getSdkState(_ call: CAPPluginCall) {
         guard ready(call) else { return }
-        call.resolve(["state": SFMCSdk.state()])
+        call.resolve(["state": Self.redact(SFMCSdk.state(), secret: accessToken)])
+    }
+
+    /// Hides the access token, which the SDK can include in its diagnostic output.
+    static func redact(_ text: String, secret: String) -> String {
+        secret.isEmpty ? text : text.replacingOccurrences(of: secret, with: "***")
     }
 }
 

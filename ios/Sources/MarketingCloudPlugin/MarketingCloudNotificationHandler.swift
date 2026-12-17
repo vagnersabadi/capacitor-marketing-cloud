@@ -18,7 +18,7 @@ class MarketingCloudNotificationHandler: NSObject, NotificationHandlerProtocol {
         }
     }
 
-    private func payload(_ request: UNNotificationRequest) -> [String: Any] {
+    func payload(_ request: UNNotificationRequest) -> [String: Any] {
         let userInfo = request.content.userInfo
         var customKeys: [String: String] = [:]
         for (key, value) in userInfo {
