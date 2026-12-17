@@ -11,8 +11,9 @@ Early draft (0.1.0), not published.
 - The TypeScript code builds and passes ESLint.
 - The Android code builds (debug and release) with Marketing Cloud SDK 12.
 - The iOS code builds with Marketing Cloud SDK 12 through Swift Package Manager. CocoaPods has not been tested.
-- **The native code has not been run on a device, simulator or emulator yet.**
-- Not included yet: In-App Messaging, geofence/beacon, analytics controls and custom events, the `registrationUpdated` event, example app and tests.
+- The [example app](example-app/README.md) runs on an Android 15 emulator and an iOS 26.5 simulator. Permissions, contact key, tags and inbox calls were checked with placeholder credentials.
+- **Push delivery and a real inbox have not been tested**, and nothing has run on a physical device yet.
+- Not included yet: In-App Messaging, geofence/beacon, analytics controls and custom events, the `registrationUpdated` event and automated tests.
 
 Requirements: Capacitor 9, Node 24+, Android minSdk 26 and compileSdk 37, iOS 16+. Built with Xcode 26.5; other versions have not been tested.
 
@@ -430,7 +431,9 @@ setLogLevel(options: { level: LogLevel; }) => Promise<void>
 getSdkState() => Promise<{ state: string; }>
 ```
 
-Raw diagnostic state of the native SDK, as a JSON string.
+Raw diagnostic state of the native SDK, as text. It is JSON on Android, but not always valid JSON on iOS.
+
+It can contain the access token and device identifiers: do not log it in production.
 
 **Returns:** <code>Promise&lt;{ state: string; }&gt;</code>
 

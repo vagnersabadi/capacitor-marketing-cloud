@@ -98,7 +98,11 @@ export interface MarketingCloudPlugin {
 
   getDeviceId(): Promise<{ deviceId: string | null }>;
   setLogLevel(options: { level: LogLevel }): Promise<void>;
-  /** Raw diagnostic state of the native SDK, as a JSON string. */
+  /**
+   * Raw diagnostic state of the native SDK, as text. It is JSON on Android, but not always valid JSON on iOS.
+   *
+   * It can contain the access token and device identifiers: do not log it in production.
+   */
   getSdkState(): Promise<{ state: string }>;
 
   /** A push notification arrived. */
