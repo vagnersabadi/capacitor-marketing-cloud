@@ -53,4 +53,32 @@ final class MarketingCloudPluginTests: XCTestCase {
         XCTAssertNil(MarketingCloudPlugin.inAppMessageClosed(message, reason: .closed, buttonId: "")["buttonId"])
         XCTAssertEqual(MarketingCloudPlugin.inAppMessageClosed(message, reason: nil, buttonId: nil)["reason"] as? String, "unknown")
     }
+
+    func testMapsARegistration() {
+        let result = MarketingCloudPlugin.registration([
+            "deviceID": "device-1",
+            "subscriberKey": "contact-1",
+            "device_Token": "token-1",
+            "pushEnabled": true,
+            "tags": ["b", "a"],
+            "attributes": [["key": "plan", "value": "gold"], ["name": "city", "value": "Rio"]],
+            "signedString": "secret",
+            "hwid": "hardware"
+        ])
+        XCTAssertEqual(result["deviceId"] as? String, "device-1")
+        XCTAssertEqual(result["contactKey"] as? String, "contact-1")
+        XCTAssertEqual(result["systemToken"] as? String, "token-1")
+        XCTAssertEqual(result["pushEnabled"] as? Bool, true)
+        XCTAssertEqual(result["tags"] as? [String], ["a", "b"])
+        XCTAssertEqual(result["attributes"] as? [String: String], ["plan": "gold", "city": "Rio"])
+        XCTAssertEqual(Set(result.keys), ["deviceId", "contactKey", "systemToken", "pushEnabled", "tags", "attributes"])
+    }
+
+    func testLeavesOutEmptyRegistrationFields() {
+        let result = MarketingCloudPlugin.registration(["subscriberKey": "", "attributes": ["plan": "gold"]])
+        XCTAssertNil(result["contactKey"])
+        XCTAssertNil(result["deviceId"])
+        XCTAssertEqual(result["tags"] as? [String], [])
+        XCTAssertEqual(result["attributes"] as? [String: String], ["plan": "gold"])
+    }
 }

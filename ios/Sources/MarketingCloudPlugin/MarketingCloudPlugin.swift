@@ -113,6 +113,11 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
             for status in statuses where status.initStatus != .success {
                 CAPLog.print("MarketingCloud: module \(status.moduleName.rawValue) failed to initialize")
             }
+            MarketingCloudSdk.requestSdk { sdk in
+                sdk?.setRegistrationCallback { [weak self] registration in
+                    self?.emit("registrationUpdated", Self.registration(registration))
+                }
+            }
             InboxFeature.requestSdk { inbox in
                 guard let self = self else { return }
                 inbox?.registerInboxResponseDelegate(self)
@@ -472,6 +477,32 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func getSdkState(_ call: CAPPluginCall) {
         guard ready(call) else { return }
         call.resolve(["state": Self.redact(SFMCSdk.state(), secret: accessToken)])
+    }
+
+    /// Only the fields apps need: the SDK's dictionary also carries signed strings and hardware ids.
+    static func registration(_ raw: [AnyHashable: Any]) -> [String: Any] {
+        func string(_ keys: String...) -> String? {
+            keys.lazy.compactMap { raw[$0] as? String }.first { !$0.isEmpty }
+        }
+        var attributes: [String: String] = [:]
+        if let list = raw["attributes"] as? [[String: Any]] {
+            for item in list {
+                if let key = (item["key"] ?? item["name"]) as? String, let value = item["value"] as? String {
+                    attributes[key] = value
+                }
+            }
+        } else if let map = raw["attributes"] as? [String: Any] {
+            attributes = map.compactMapValues { $0 as? String }
+        }
+        let tags = (raw["tags"] as? [Any] ?? Array(raw["tags"] as? Set<AnyHashable> ?? []))
+            .compactMap { $0 as? String }
+            .sorted()
+        var result: [String: Any] = ["tags": tags, "attributes": attributes]
+        result["deviceId"] = string("deviceID", "deviceId")
+        result["contactKey"] = string("subscriberKey", "contactKey")
+        result["systemToken"] = string("device_Token", "deviceToken")
+        result["pushEnabled"] = (raw["pushEnabled"] as? Bool) ?? (raw["pushEnabled"] as? NSNumber)?.boolValue
+        return result
     }
 
     /// Hides the access token, which the SDK can include in its diagnostic output.

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import com.salesforce.marketingcloud.MarketingCloudConfig
+import com.salesforce.marketingcloud.MarketingCloudSdk
 import com.salesforce.marketingcloud.UrlHandler
 import com.salesforce.marketingcloud.inappmessaging.models.InAppMessage
 import com.salesforce.marketingcloud.inappmessagingfeature.InAppMessageCloseAction
@@ -15,6 +16,7 @@ import com.salesforce.marketingcloud.inboxfeature.InboxFeature
 import com.salesforce.marketingcloud.inboxfeature.InboxMessageManager
 import com.salesforce.marketingcloud.inboxfeature.config.InboxFeatureConfig
 import com.salesforce.marketingcloud.pushfeature.PushFeature
+import com.salesforce.marketingcloud.registration.RegistrationManager
 import com.salesforce.marketingcloud.pushfeature.config.PushFeatureConfig
 import com.salesforce.marketingcloud.pushfeature.notifications.NotificationCustomizationOptions
 import com.salesforce.marketingcloud.pushfeature.notifications.NotificationManager
@@ -134,6 +136,23 @@ internal object MarketingCloudSetup {
             feature.getNotificationManager().registerNotificationMessageDisplayedListener(
                 NotificationManager.NotificationMessageDisplayedListener { message ->
                     MarketingCloudEvents.emit("notificationReceived", MarketingCloudEvents.payload(message))
+                },
+            )
+        }
+        MarketingCloudSdk.requestSdk { sdk ->
+            sdk.registrationManager.registerForRegistrationEvents(
+                RegistrationManager.RegistrationEventListener { registration ->
+                    MarketingCloudEvents.emit(
+                        "registrationUpdated",
+                        MarketingCloudEvents.registration(
+                            registration.deviceId,
+                            registration.contactKey,
+                            registration.systemToken,
+                            registration.pushEnabled,
+                            registration.tags,
+                            registration.attributes,
+                        ),
+                    )
                 },
             )
         }

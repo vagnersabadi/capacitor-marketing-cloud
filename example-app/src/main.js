@@ -94,7 +94,16 @@ $('check-all').addEventListener('click', async () => {
 });
 $('clear').addEventListener('click', () => ($('log').textContent = ''));
 
-for (const event of ['notificationReceived', 'notificationOpened', 'urlAction', 'inboxUpdated', 'inAppMessageShown', 'inAppMessageClosed', 'inAppMessageBlocked']) {
+for (const event of [
+  'notificationReceived',
+  'notificationOpened',
+  'urlAction',
+  'inboxUpdated',
+  'registrationUpdated',
+  'inAppMessageShown',
+  'inAppMessageClosed',
+  'inAppMessageBlocked',
+]) {
   MarketingCloud.addListener(event, (data) => log(`• ${event} ${JSON.stringify(data ?? null)}`)).catch((error) =>
     log(`✗ addListener(${event}) ${error.message}`),
   );

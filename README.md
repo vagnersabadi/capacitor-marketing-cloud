@@ -14,7 +14,7 @@ Early draft (0.1.0), not published.
 - Unit tests cover event buffering, message mapping and API parity between platforms. They do not contact Marketing Cloud.
 - The [example app](example-app/README.md) runs on an Android 15 emulator and an iOS 26.5 simulator. Permissions, contact key, tags and inbox calls were checked with placeholder credentials.
 - **Push delivery and a real inbox have not been tested**, and nothing has run on a physical device yet.
-- Not included yet: geofence/beacon, analytics controls and custom events, and the `registrationUpdated` event.
+- Not included yet: geofence/beacon, analytics controls and custom events.
 - In-app messages have not been seen on screen yet: that needs a message published from a real Marketing Cloud account.
 
 Requirements: Capacitor 9, Node 24+, Android minSdk 26 and compileSdk 37, iOS 16+. Built with Xcode 26.5; other versions have not been tested.
@@ -132,6 +132,7 @@ const { messages } = await MarketingCloud.getMessages({ filter: 'unread' });
 * [`addListener('notificationOpened', ...)`](#addlistenernotificationopened-)
 * [`addListener('urlAction', ...)`](#addlistenerurlaction-)
 * [`addListener('inboxUpdated', ...)`](#addlistenerinboxupdated-)
+* [`addListener('registrationUpdated', ...)`](#addlistenerregistrationupdated-)
 * [`addListener('inAppMessageShown', ...)`](#addlistenerinappmessageshown-)
 * [`addListener('inAppMessageClosed', ...)`](#addlistenerinappmessageclosed-)
 * [`addListener('inAppMessageBlocked', ...)`](#addlistenerinappmessageblocked-)
@@ -550,6 +551,25 @@ The inbox changed. Call `getMessages()` again.
 --------------------
 
 
+### addListener('registrationUpdated', ...)
+
+```typescript
+addListener(eventName: 'registrationUpdated', listenerFunc: (registration: RegistrationEvent) => void) => Promise<PluginListenerHandle>
+```
+
+The SDK sent the device registration to Marketing Cloud, for example after the contact key,
+tags, attributes or push token changed.
+
+| Param              | Type                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| **`eventName`**    | <code>'registrationUpdated'</code>                                                         |
+| **`listenerFunc`** | <code>(registration: <a href="#registrationevent">RegistrationEvent</a>) =&gt; void</code> |
+
+**Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
+
+--------------------
+
+
 ### addListener('inAppMessageShown', ...)
 
 ```typescript
@@ -663,6 +683,20 @@ removeAllListeners() => Promise<void>
 | ---------- | ------------------- | -------------------------------------------------------------------------- |
 | **`url`**  | <code>string</code> |                                                                            |
 | **`type`** | <code>string</code> | Source reported by the native SDK, such as `action`, `cloudPage` or `url`. |
+
+
+#### RegistrationEvent
+
+What the SDK last sent to Marketing Cloud for this device.
+
+| Prop              | Type                                    | Description                              |
+| ----------------- | --------------------------------------- | ---------------------------------------- |
+| **`deviceId`**    | <code>string</code>                     |                                          |
+| **`contactKey`**  | <code>string</code>                     |                                          |
+| **`systemToken`** | <code>string</code>                     | FCM token on Android, APNs token on iOS. |
+| **`pushEnabled`** | <code>boolean</code>                    |                                          |
+| **`tags`**        | <code>string[]</code>                   |                                          |
+| **`attributes`**  | <code>{ [key: string]: string; }</code> |                                          |
 
 
 #### InAppMessageEvent
