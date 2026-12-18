@@ -33,6 +33,11 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "markAllRead", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "markAllDeleted", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "trackMessageOpened", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setAnalyticsEnabled", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "isAnalyticsEnabled", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setPiAnalyticsEnabled", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "isPiAnalyticsEnabled", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "trackEvent", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getDeviceId", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setLogLevel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getSdkState", returnType: CAPPluginReturnPromise)
@@ -391,6 +396,65 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
             result["sentAt"] = formatter.string(from: date)
         }
         return result
+    }
+
+    // MARK: - Analytics
+
+    @objc func setAnalyticsEnabled(_ call: CAPPluginCall) {
+        guard let enabled = call.getBool("enabled") else {
+            call.reject("enabled is required")
+            return
+        }
+        engagement(call) { sdk in
+            sdk.setAnalyticsEnabled(enabled)
+            call.resolve()
+        }
+    }
+
+    @objc func isAnalyticsEnabled(_ call: CAPPluginCall) {
+        engagement(call) { call.resolve(["enabled": $0.isAnalyticsEnabled()]) }
+    }
+
+    @objc func setPiAnalyticsEnabled(_ call: CAPPluginCall) {
+        guard let enabled = call.getBool("enabled") else {
+            call.reject("enabled is required")
+            return
+        }
+        engagement(call) { sdk in
+            sdk.setPiAnalyticsEnabled(enabled)
+            call.resolve()
+        }
+    }
+
+    @objc func isPiAnalyticsEnabled(_ call: CAPPluginCall) {
+        engagement(call) { call.resolve(["enabled": $0.isPiAnalyticsEnabled()]) }
+    }
+
+    @objc func trackEvent(_ call: CAPPluginCall) {
+        guard let name = required(call, "name"), ready(call) else { return }
+        let (attributes, invalid) = Self.eventAttributes(call.getObject("attributes"))
+        if let invalid = invalid {
+            call.reject("attribute \(invalid) must be a string, number or boolean")
+            return
+        }
+        guard let event = CustomEvent(name: name, attributes: attributes) else {
+            call.reject("The SDK rejected the event")
+            return
+        }
+        SFMCSdk.track(event: event)
+        call.resolve()
+    }
+
+    /// Keeps the attribute types the SDK accepts. Returns the first unsupported key, if any.
+    static func eventAttributes(_ raw: [String: Any]?) -> ([String: Any], String?) {
+        var result: [String: Any] = [:]
+        for (key, value) in raw ?? [:] {
+            switch value {
+            case is String, is NSNumber: result[key] = value
+            default: return (result, key)
+            }
+        }
+        return (result, nil)
     }
 
     // MARK: - Diagnostics

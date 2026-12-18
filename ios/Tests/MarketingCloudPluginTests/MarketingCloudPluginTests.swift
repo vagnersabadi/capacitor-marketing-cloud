@@ -35,4 +35,17 @@ final class MarketingCloudPluginTests: XCTestCase {
         XCTAssertEqual(MarketingCloudPlugin.redact("token: secret123, again secret123", secret: "secret123"), "token: ***, again ***")
         XCTAssertEqual(MarketingCloudPlugin.redact("state", secret: ""), "state")
     }
+
+    func testKeepsSupportedEventAttributes() {
+        let (attributes, invalid) = MarketingCloudPlugin.eventAttributes(["text": "a", "count": 2, "flag": true])
+        XCTAssertNil(invalid)
+        XCTAssertEqual(attributes["text"] as? String, "a")
+        XCTAssertEqual(attributes["count"] as? Int, 2)
+        XCTAssertEqual(attributes["flag"] as? Bool, true)
+    }
+
+    func testReportsAnUnsupportedEventAttribute() {
+        XCTAssertEqual(MarketingCloudPlugin.eventAttributes(["nested": ["a": 1]]).1, "nested")
+        XCTAssertNil(MarketingCloudPlugin.eventAttributes(nil).1)
+    }
 }

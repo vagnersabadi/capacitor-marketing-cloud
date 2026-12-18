@@ -37,6 +37,8 @@ const checks = {
   getTags: () => MarketingCloud.getTags(),
   getMessages: () => MarketingCloud.getMessages(),
   getMessageCount: () => MarketingCloud.getMessageCount({ filter: 'unread' }),
+  isAnalyticsEnabled: () => MarketingCloud.isAnalyticsEnabled(),
+  isPiAnalyticsEnabled: () => MarketingCloud.isPiAnalyticsEnabled(),
 };
 
 const groups = {
@@ -63,6 +65,14 @@ const groups = {
     markRead: () => MarketingCloud.markRead({ id: value('messageId') }),
     markDeleted: () => MarketingCloud.markDeleted({ id: value('messageId') }),
     trackMessageOpened: () => MarketingCloud.trackMessageOpened({ id: value('messageId') }),
+  },
+  Analytics: {
+    isAnalyticsEnabled: checks.isAnalyticsEnabled,
+    'setAnalyticsEnabled(false)': () => MarketingCloud.setAnalyticsEnabled({ enabled: false }),
+    'setAnalyticsEnabled(true)': () => MarketingCloud.setAnalyticsEnabled({ enabled: true }),
+    isPiAnalyticsEnabled: checks.isPiAnalyticsEnabled,
+    'trackEvent(example_event)': () =>
+      MarketingCloud.trackEvent({ name: 'example_event', attributes: { source: 'example-app', count: 1, test: true } }),
   },
   Diagnostics: {
     getDeviceId: checks.getDeviceId,
