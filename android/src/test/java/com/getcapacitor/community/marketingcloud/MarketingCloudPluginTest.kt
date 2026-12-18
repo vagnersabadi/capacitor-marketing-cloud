@@ -44,4 +44,19 @@ class MarketingCloudPluginTest {
     fun leavesTheStateAloneWithoutAToken() {
         assertEquals("state", MarketingCloudSetup.redact("state", ""))
     }
+
+    @Test
+    fun keepsSupportedEventAttributes() {
+        val raw = com.getcapacitor.JSObject().put("text", "a").put("count", 2).put("ratio", 1.5).put("flag", true)
+        val (attributes, invalid) = MarketingCloudPlugin.eventAttributes(raw)
+        assertEquals(null, invalid)
+        assertEquals(mapOf("text" to "a", "count" to 2, "ratio" to 1.5, "flag" to true), attributes)
+    }
+
+    @Test
+    fun reportsAnUnsupportedEventAttribute() {
+        val raw = com.getcapacitor.JSObject().put("nested", JSONObject().put("a", 1))
+        assertEquals("nested", MarketingCloudPlugin.eventAttributes(raw).second)
+        assertEquals(null, MarketingCloudPlugin.eventAttributes(null).second)
+    }
 }

@@ -135,6 +135,24 @@ export interface MarketingCloudPlugin {
   /** Show an in-app message the SDK has downloaded, for example one that was blocked while paused. */
   showInAppMessage(options: { id: string }): Promise<void>;
 
+  /**
+   * Turn Marketing Cloud analytics on or off at runtime. This overrides `analyticsEnabled` in
+   * `capacitor.config`. Turning it off makes the SDK discard the analytics it has stored.
+   */
+  setAnalyticsEnabled(options: { enabled: boolean }): Promise<void>;
+  isAnalyticsEnabled(): Promise<{ enabled: boolean }>;
+  /**
+   * Turn Predictive Intelligence (Einstein) analytics on or off at runtime. This overrides
+   * `piAnalyticsEnabled` in `capacitor.config`.
+   */
+  setPiAnalyticsEnabled(options: { enabled: boolean }): Promise<void>;
+  isPiAnalyticsEnabled(): Promise<{ enabled: boolean }>;
+  /**
+   * Send a custom event, for example to trigger a journey or an in-app message.
+   * Attribute values must be strings, numbers or booleans.
+   */
+  trackEvent(options: { name: string; attributes?: { [key: string]: string | number | boolean } }): Promise<void>;
+
   getDeviceId(): Promise<{ deviceId: string | null }>;
   setLogLevel(options: { level: LogLevel }): Promise<void>;
   /**

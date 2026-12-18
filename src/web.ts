@@ -75,6 +75,21 @@ export class MarketingCloudWeb extends WebPlugin implements MarketingCloudPlugin
   async showInAppMessage(): Promise<never> {
     throw this.unimplemented('Not implemented on web.');
   }
+  async setAnalyticsEnabled(): Promise<never> {
+    throw this.unimplemented('Not implemented on web.');
+  }
+  async isAnalyticsEnabled(): Promise<never> {
+    throw this.unimplemented('Not implemented on web.');
+  }
+  async setPiAnalyticsEnabled(): Promise<never> {
+    throw this.unimplemented('Not implemented on web.');
+  }
+  async isPiAnalyticsEnabled(): Promise<never> {
+    throw this.unimplemented('Not implemented on web.');
+  }
+  async trackEvent(): Promise<never> {
+    throw this.unimplemented('Not implemented on web.');
+  }
   async getDeviceId(): Promise<never> {
     throw this.unimplemented('Not implemented on web.');
   }

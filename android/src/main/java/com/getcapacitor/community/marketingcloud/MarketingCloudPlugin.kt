@@ -21,6 +21,7 @@ import com.salesforce.marketingcloud.pushfeature.PushFeature
 import com.salesforce.marketingcloud.pushfeature.notifications.NotificationManager
 import com.salesforce.marketingcloud.sfmcsdk.SFMCSdk
 import com.salesforce.marketingcloud.sfmcsdk.SFMCSdkReadyListener
+import com.salesforce.marketingcloud.sfmcsdk.components.events.EventManager
 import com.salesforce.marketingcloud.sfmcsdk.components.logging.LogLevel
 import com.salesforce.marketingcloud.sfmcsdk.components.logging.LogListener
 import java.text.SimpleDateFormat
@@ -52,6 +53,19 @@ class MarketingCloudPlugin : Plugin() {
                 .put("sentAt", message.sendDateUtc?.let { iso(it) })
                 .put("read", message.read)
                 .put("deleted", message.deleted)
+        }
+
+        /** Keeps the attribute types the SDK accepts. Returns the first unsupported key, if any. */
+        fun eventAttributes(raw: JSObject?): Pair<Map<String, Any>, String?> {
+            val result = mutableMapOf<String, Any>()
+            raw?.keys()?.forEach { key ->
+                when (val value = raw.opt(key)) {
+                    is String, is Boolean -> result[key] = value
+                    is Number -> result[key] = value
+                    else -> return result to key
+                }
+            }
+            return result to null
         }
 
         fun iso(date: Date): String =
@@ -359,6 +373,57 @@ class MarketingCloudPlugin : Plugin() {
                     call.resolve()
                 }
             }
+        }
+    }
+
+    // endregion
+
+    // region Analytics
+
+    private fun enabled(call: PluginCall): Boolean? {
+        val value = call.getBoolean("enabled")
+        if (value == null) call.reject("enabled is required")
+        return value
+    }
+
+    @PluginMethod
+    fun setAnalyticsEnabled(call: PluginCall) {
+        val enabled = enabled(call) ?: return
+        engagement(call) {
+            if (enabled) it.analyticsManager.enableAnalytics() else it.analyticsManager.disableAnalytics()
+            call.resolve()
+        }
+    }
+
+    @PluginMethod
+    fun isAnalyticsEnabled(call: PluginCall) = engagement(call) {
+        call.resolve(JSObject().put("enabled", it.analyticsManager.areAnalyticsEnabled()))
+    }
+
+    @PluginMethod
+    fun setPiAnalyticsEnabled(call: PluginCall) {
+        val enabled = enabled(call) ?: return
+        engagement(call) {
+            if (enabled) it.analyticsManager.enablePiAnalytics() else it.analyticsManager.disablePiAnalytics()
+            call.resolve()
+        }
+    }
+
+    @PluginMethod
+    fun isPiAnalyticsEnabled(call: PluginCall) = engagement(call) {
+        call.resolve(JSObject().put("enabled", it.analyticsManager.arePiAnalyticsEnabled()))
+    }
+
+    @PluginMethod
+    fun trackEvent(call: PluginCall) {
+        val name = required(call, "name") ?: return
+        val (attributes, invalid) = eventAttributes(call.getObject("attributes"))
+        if (invalid != null) return call.reject("attribute $invalid must be a string, number or boolean")
+        core(call) {
+            val event = EventManager.customEvent(name, attributes)
+                ?: return@core call.reject("The SDK rejected the event")
+            SFMCSdk.track(event)
+            call.resolve()
         }
     }
 
