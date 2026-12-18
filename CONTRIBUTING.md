@@ -47,6 +47,22 @@ Check formatting and code quality, autoformat/autofix if possible.
 
 This template is integrated with ESLint, Prettier, and SwiftLint. Using these tools is completely optional, but the [Capacitor Community](https://github.com/capacitor-community/) strives to have consistent code style and structure for easier cooperation.
 
+## Commits and pull requests
+
+The `main` branch is protected: every change goes through a pull request, which is squash-merged after the `web`, `android` and `ios` checks pass.
+
+Write commit messages and pull request titles with [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), for example:
+
+```
+feat(android): add setAttribute support for numbers
+fix(ios): forward the device token after a cold start
+docs: explain the CocoaPods sources
+```
+
+Common types are `feat`, `fix`, `docs`, `test`, `ci`, `build` and `chore`. Mark breaking changes with `!` after the type or with a `BREAKING CHANGE:` footer.
+
+`npm install` sets up a pre-commit hook with [Husky](https://typicode.github.io/husky/) that formats the staged files with Prettier and fixes ESLint issues through [lint-staged](https://github.com/lint-staged/lint-staged).
+
 ## Publishing
 
 There is a `prepublishOnly` hook in `package.json` which prepares the plugin before publishing, so all you need to do is run:
