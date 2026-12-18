@@ -1,5 +1,6 @@
 package com.getcapacitor.community.marketingcloud
 
+import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.salesforce.marketingcloud.pushmodels.NotificationMessage
 
@@ -24,6 +25,27 @@ internal object MarketingCloudEvents {
     @Synchronized
     fun detach() {
         sink = null
+    }
+
+    /** Only the fields apps need: the registration also carries signed strings and hardware ids. */
+    fun registration(
+        deviceId: String?,
+        contactKey: String?,
+        systemToken: String?,
+        pushEnabled: Boolean,
+        tags: Collection<String>?,
+        attributes: Map<String, String>?,
+    ): JSObject {
+        val attributeObject = JSObject()
+        attributes?.forEach { attributeObject.put(it.key, it.value) }
+        val result = JSObject()
+            .put("pushEnabled", pushEnabled)
+            .put("tags", JSArray(tags?.sorted() ?: emptyList<String>()))
+            .put("attributes", attributeObject)
+        deviceId?.takeIf { it.isNotEmpty() }?.let { result.put("deviceId", it) }
+        contactKey?.takeIf { it.isNotEmpty() }?.let { result.put("contactKey", it) }
+        systemToken?.takeIf { it.isNotEmpty() }?.let { result.put("systemToken", it) }
+        return result
     }
 
     fun payload(message: NotificationMessage): JSObject {

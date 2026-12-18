@@ -62,4 +62,32 @@ class MarketingCloudEventsTest {
         assertEquals("https://example.com", payload.getString("url"))
         assertEquals("value", payload.getJSObject("customKeys")?.getString("key"))
     }
+
+    @Test
+    fun mapsARegistration() {
+        val result = MarketingCloudEvents.registration(
+            "device-1",
+            "contact-1",
+            "token-1",
+            true,
+            setOf("b", "a"),
+            mapOf("plan" to "gold"),
+        )
+        assertEquals("device-1", result.getString("deviceId"))
+        assertEquals("contact-1", result.getString("contactKey"))
+        assertEquals("token-1", result.getString("systemToken"))
+        assertEquals(true, result.getBoolean("pushEnabled"))
+        assertEquals("[\"a\",\"b\"]", result.getJSONArray("tags").toString())
+        assertEquals("gold", result.getJSObject("attributes")?.getString("plan"))
+    }
+
+    @Test
+    fun leavesOutEmptyRegistrationFields() {
+        val result = MarketingCloudEvents.registration(null, "", null, false, null, null)
+        assertEquals(false, result.has("deviceId"))
+        assertEquals(false, result.has("contactKey"))
+        assertEquals(false, result.has("systemToken"))
+        assertEquals(0, result.getJSONArray("tags").length())
+        assertEquals(0, result.getJSObject("attributes")?.length())
+    }
 }

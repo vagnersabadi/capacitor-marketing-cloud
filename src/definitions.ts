@@ -63,6 +63,17 @@ export interface InboxMessage {
   deleted: boolean;
 }
 
+/** What the SDK last sent to Marketing Cloud for this device. */
+export interface RegistrationEvent {
+  deviceId?: string;
+  contactKey?: string;
+  /** FCM token on Android, APNs token on iOS. */
+  systemToken?: string;
+  pushEnabled?: boolean;
+  tags: string[];
+  attributes: { [key: string]: string };
+}
+
 export type InboxFilter = 'all' | 'unread' | 'read' | 'deleted';
 
 export type LogLevel = 'debug' | 'warn' | 'error' | 'none';
@@ -119,5 +130,13 @@ export interface MarketingCloudPlugin {
   addListener(eventName: 'urlAction', listenerFunc: (event: UrlActionEvent) => void): Promise<PluginListenerHandle>;
   /** The inbox changed. Call `getMessages()` again. */
   addListener(eventName: 'inboxUpdated', listenerFunc: () => void): Promise<PluginListenerHandle>;
+  /**
+   * The SDK sent the device registration to Marketing Cloud, for example after the contact key,
+   * tags, attributes or push token changed.
+   */
+  addListener(
+    eventName: 'registrationUpdated',
+    listenerFunc: (registration: RegistrationEvent) => void,
+  ): Promise<PluginListenerHandle>;
   removeAllListeners(): Promise<void>;
 }

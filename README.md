@@ -129,6 +129,7 @@ const { messages } = await MarketingCloud.getMessages({ filter: 'unread' });
 * [`addListener('notificationOpened', ...)`](#addlistenernotificationopened-)
 * [`addListener('urlAction', ...)`](#addlistenerurlaction-)
 * [`addListener('inboxUpdated', ...)`](#addlistenerinboxupdated-)
+* [`addListener('registrationUpdated', ...)`](#addlistenerregistrationupdated-)
 * [`removeAllListeners()`](#removealllisteners)
 * [Interfaces](#interfaces)
 * [Type Aliases](#type-aliases)
@@ -513,6 +514,25 @@ The inbox changed. Call `getMessages()` again.
 --------------------
 
 
+### addListener('registrationUpdated', ...)
+
+```typescript
+addListener(eventName: 'registrationUpdated', listenerFunc: (registration: RegistrationEvent) => void) => Promise<PluginListenerHandle>
+```
+
+The SDK sent the device registration to Marketing Cloud, for example after the contact key,
+tags, attributes or push token changed.
+
+| Param              | Type                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| **`eventName`**    | <code>'registrationUpdated'</code>                                                         |
+| **`listenerFunc`** | <code>(registration: <a href="#registrationevent">RegistrationEvent</a>) =&gt; void</code> |
+
+**Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
+
+--------------------
+
+
 ### removeAllListeners()
 
 ```typescript
@@ -572,6 +592,20 @@ removeAllListeners() => Promise<void>
 | ---------- | ------------------- | -------------------------------------------------------------------------- |
 | **`url`**  | <code>string</code> |                                                                            |
 | **`type`** | <code>string</code> | Source reported by the native SDK, such as `action`, `cloudPage` or `url`. |
+
+
+#### RegistrationEvent
+
+What the SDK last sent to Marketing Cloud for this device.
+
+| Prop              | Type                                    | Description                              |
+| ----------------- | --------------------------------------- | ---------------------------------------- |
+| **`deviceId`**    | <code>string</code>                     |                                          |
+| **`contactKey`**  | <code>string</code>                     |                                          |
+| **`systemToken`** | <code>string</code>                     | FCM token on Android, APNs token on iOS. |
+| **`pushEnabled`** | <code>boolean</code>                    |                                          |
+| **`tags`**        | <code>string[]</code>                   |                                          |
+| **`attributes`**  | <code>{ [key: string]: string; }</code> |                                          |
 
 
 ### Type Aliases
