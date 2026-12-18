@@ -48,6 +48,20 @@ internal object MarketingCloudEvents {
         return result
     }
 
+    fun inAppMessage(id: String, title: String?, body: String?): JSObject {
+        val result = JSObject().put("id", id)
+        title?.takeIf { it.isNotEmpty() }?.let { result.put("title", it) }
+        body?.takeIf { it.isNotEmpty() }?.let { result.put("body", it) }
+        return result
+    }
+
+    fun inAppMessageClosed(message: JSObject, reason: String?, buttonId: String?): JSObject {
+        val known = setOf("auto", "button", "closed")
+        message.put("reason", reason?.lowercase()?.takeIf { it in known } ?: "unknown")
+        buttonId?.takeIf { it.isNotEmpty() }?.let { message.put("buttonId", it) }
+        return message
+    }
+
     fun payload(message: NotificationMessage): JSObject {
         val keys = JSObject()
         message.customKeys?.forEach { keys.put(it.key, it.value) }

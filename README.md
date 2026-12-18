@@ -14,7 +14,8 @@ Early draft (0.1.0), not published.
 - Unit tests cover event buffering, message mapping and API parity between platforms. They do not contact Marketing Cloud.
 - The [example app](example-app/README.md) runs on an Android 15 emulator and an iOS 26.5 simulator. Permissions, contact key, tags and inbox calls were checked with placeholder credentials.
 - **Push delivery and a real inbox have not been tested**, and nothing has run on a physical device yet.
-- Not included yet: In-App Messaging and geofence/beacon.
+- Not included yet: geofence/beacon.
+- In-app messages have not been seen on screen yet: that needs a message published from a real Marketing Cloud account.
 
 Requirements: Capacitor 9, Node 24+, Android minSdk 26 and compileSdk 37, iOS 16+. Built with Xcode 26.5; other versions have not been tested.
 
@@ -122,6 +123,8 @@ const { messages } = await MarketingCloud.getMessages({ filter: 'unread' });
 * [`markAllRead()`](#markallread)
 * [`markAllDeleted()`](#markalldeleted)
 * [`trackMessageOpened(...)`](#trackmessageopened)
+* [`setInAppMessagesPaused(...)`](#setinappmessagespaused)
+* [`showInAppMessage(...)`](#showinappmessage)
 * [`setAnalyticsEnabled(...)`](#setanalyticsenabled)
 * [`isAnalyticsEnabled()`](#isanalyticsenabled)
 * [`setPiAnalyticsEnabled(...)`](#setpianalyticsenabled)
@@ -135,6 +138,9 @@ const { messages } = await MarketingCloud.getMessages({ filter: 'unread' });
 * [`addListener('urlAction', ...)`](#addlistenerurlaction-)
 * [`addListener('inboxUpdated', ...)`](#addlistenerinboxupdated-)
 * [`addListener('registrationUpdated', ...)`](#addlistenerregistrationupdated-)
+* [`addListener('inAppMessageShown', ...)`](#addlistenerinappmessageshown-)
+* [`addListener('inAppMessageClosed', ...)`](#addlistenerinappmessageclosed-)
+* [`addListener('inAppMessageBlocked', ...)`](#addlistenerinappmessageblocked-)
 * [`removeAllListeners()`](#removealllisteners)
 * [Interfaces](#interfaces)
 * [Type Aliases](#type-aliases)
@@ -408,6 +414,37 @@ trackMessageOpened(options: { id: string; }) => Promise<void>
 --------------------
 
 
+### setInAppMessagesPaused(...)
+
+```typescript
+setInAppMessagesPaused(options: { paused: boolean; }) => Promise<void>
+```
+
+While paused, the SDK does not show in-app messages. Each message it would have shown emits
+`inAppMessageBlocked`, and can be shown later with `showInAppMessage()`. The state is kept in memory only.
+
+| Param         | Type                              |
+| ------------- | --------------------------------- |
+| **`options`** | <code>{ paused: boolean; }</code> |
+
+--------------------
+
+
+### showInAppMessage(...)
+
+```typescript
+showInAppMessage(options: { id: string; }) => Promise<void>
+```
+
+Show an in-app message the SDK has downloaded, for example one that was blocked while paused.
+
+| Param         | Type                         |
+| ------------- | ---------------------------- |
+| **`options`** | <code>{ id: string; }</code> |
+
+--------------------
+
+
 ### setAnalyticsEnabled(...)
 
 ```typescript
@@ -608,6 +645,60 @@ tags, attributes or push token changed.
 --------------------
 
 
+### addListener('inAppMessageShown', ...)
+
+```typescript
+addListener(eventName: 'inAppMessageShown', listenerFunc: (message: InAppMessageEvent) => void) => Promise<PluginListenerHandle>
+```
+
+An in-app message appeared.
+
+| Param              | Type                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| **`eventName`**    | <code>'inAppMessageShown'</code>                                                      |
+| **`listenerFunc`** | <code>(message: <a href="#inappmessageevent">InAppMessageEvent</a>) =&gt; void</code> |
+
+**Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
+
+--------------------
+
+
+### addListener('inAppMessageClosed', ...)
+
+```typescript
+addListener(eventName: 'inAppMessageClosed', listenerFunc: (message: InAppMessageClosedEvent) => void) => Promise<PluginListenerHandle>
+```
+
+An in-app message closed. Button URLs also arrive as `urlAction`.
+
+| Param              | Type                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| **`eventName`**    | <code>'inAppMessageClosed'</code>                                                                 |
+| **`listenerFunc`** | <code>(message: <a href="#inappmessageclosedevent">InAppMessageClosedEvent</a>) =&gt; void</code> |
+
+**Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
+
+--------------------
+
+
+### addListener('inAppMessageBlocked', ...)
+
+```typescript
+addListener(eventName: 'inAppMessageBlocked', listenerFunc: (message: InAppMessageEvent) => void) => Promise<PluginListenerHandle>
+```
+
+An in-app message was not shown because in-app messages are paused.
+
+| Param              | Type                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| **`eventName`**    | <code>'inAppMessageBlocked'</code>                                                    |
+| **`listenerFunc`** | <code>(message: <a href="#inappmessageevent">InAppMessageEvent</a>) =&gt; void</code> |
+
+**Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
+
+--------------------
+
+
 ### removeAllListeners()
 
 ```typescript
@@ -681,6 +772,23 @@ What the SDK last sent to Marketing Cloud for this device.
 | **`pushEnabled`** | <code>boolean</code>                    |                                          |
 | **`tags`**        | <code>string[]</code>                   |                                          |
 | **`attributes`**  | <code>{ [key: string]: string; }</code> |                                          |
+
+
+#### InAppMessageEvent
+
+| Prop        | Type                |
+| ----------- | ------------------- |
+| **`id`**    | <code>string</code> |
+| **`title`** | <code>string</code> |
+| **`body`**  | <code>string</code> |
+
+
+#### InAppMessageClosedEvent
+
+| Prop           | Type                                                     | Description                                                                                                    |
+| -------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **`reason`**   | <code>'auto' \| 'button' \| 'closed' \| 'unknown'</code> | `auto` when the display time ran out, `button` for a message button, `closed` for the close button or a swipe. |
+| **`buttonId`** | <code>string</code>                                      | The button that closed the message, when the SDK reports one.                                                  |
 
 
 ### Type Aliases

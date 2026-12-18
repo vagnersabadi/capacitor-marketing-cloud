@@ -13,6 +13,7 @@ import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
 import com.salesforce.marketingcloud.MarketingCloudSdk
+import com.salesforce.marketingcloud.inappmessagingfeature.InAppMessagingFeature
 import com.salesforce.marketingcloud.inboxfeature.InboxFeature
 import com.salesforce.marketingcloud.inboxfeature.InboxMessageManager
 import com.salesforce.marketingcloud.inboxmodels.InboxMessage
@@ -346,6 +347,31 @@ class MarketingCloudPlugin : Plugin() {
             } else {
                 manager.trackMessageOpenEvent(message)
                 call.resolve()
+            }
+        }
+    }
+
+    // endregion
+
+    // region In-app messages
+
+    @PluginMethod
+    fun setInAppMessagesPaused(call: PluginCall) {
+        val paused = call.getBoolean("paused") ?: return call.reject("paused is required")
+        if (!ready(call)) return
+        MarketingCloudSetup.inAppMessagesPaused = paused
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun showInAppMessage(call: PluginCall) {
+        val id = required(call, "id") ?: return
+        if (ready(call)) {
+            InAppMessagingFeature.requestSdk { feature ->
+                guard(call) {
+                    feature.getInAppMessageManager().showMessage(id)
+                    call.resolve()
+                }
             }
         }
     }

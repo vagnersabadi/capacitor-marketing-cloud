@@ -36,6 +36,24 @@ final class MarketingCloudPluginTests: XCTestCase {
         XCTAssertEqual(MarketingCloudPlugin.redact("state", secret: ""), "state")
     }
 
+    func testMapsAnInAppMessage() {
+        let result = MarketingCloudPlugin.inAppMessage(id: "iam-1", title: "Title", body: "")
+        XCTAssertEqual(result["id"] as? String, "iam-1")
+        XCTAssertEqual(result["title"] as? String, "Title")
+        XCTAssertNil(result["body"])
+    }
+
+    func testMapsTheCloseReason() {
+        let message = MarketingCloudPlugin.inAppMessage(id: "iam-1", title: nil, body: nil)
+        let button = MarketingCloudPlugin.inAppMessageClosed(message, reason: .button, buttonId: "b1")
+        XCTAssertEqual(button["reason"] as? String, "button")
+        XCTAssertEqual(button["buttonId"] as? String, "b1")
+        XCTAssertEqual(MarketingCloudPlugin.inAppMessageClosed(message, reason: .auto, buttonId: nil)["reason"] as? String, "auto")
+        XCTAssertEqual(MarketingCloudPlugin.inAppMessageClosed(message, reason: .closed, buttonId: "")["reason"] as? String, "closed")
+        XCTAssertNil(MarketingCloudPlugin.inAppMessageClosed(message, reason: .closed, buttonId: "")["buttonId"])
+        XCTAssertEqual(MarketingCloudPlugin.inAppMessageClosed(message, reason: nil, buttonId: nil)["reason"] as? String, "unknown")
+    }
+
     func testKeepsSupportedEventAttributes() {
         let (attributes, invalid) = MarketingCloudPlugin.eventAttributes(["text": "a", "count": 2, "flag": true])
         XCTAssertNil(invalid)

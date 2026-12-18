@@ -8,6 +8,10 @@ import android.util.Log
 import com.salesforce.marketingcloud.MarketingCloudConfig
 import com.salesforce.marketingcloud.MarketingCloudSdk
 import com.salesforce.marketingcloud.UrlHandler
+import com.salesforce.marketingcloud.inappmessaging.models.InAppMessage
+import com.salesforce.marketingcloud.inappmessagingfeature.InAppMessageCloseAction
+import com.salesforce.marketingcloud.inappmessagingfeature.InAppMessageManager
+import com.salesforce.marketingcloud.inappmessagingfeature.config.InAppMessagingFeatureConfig
 import com.salesforce.marketingcloud.inboxfeature.InboxFeature
 import com.salesforce.marketingcloud.inboxfeature.InboxMessageManager
 import com.salesforce.marketingcloud.inboxfeature.config.InboxFeatureConfig
@@ -28,6 +32,13 @@ internal object MarketingCloudSetup {
         private set
 
     private var accessToken = ""
+
+    /** While true, in-app messages are not shown and emit `inAppMessageBlocked` instead. */
+    @Volatile
+    var inAppMessagesPaused = false
+
+    private fun describe(message: InAppMessage) =
+        MarketingCloudEvents.inAppMessage(message.id, message.title?.text, message.body?.text)
 
     /** Hides the access token, which the SDK includes in its diagnostic output. */
     fun redact(text: String, secret: String = accessToken): String =
@@ -79,6 +90,30 @@ internal object MarketingCloudSetup {
             )
             .build()
 
+        inAppMessagesPaused = config.optBoolean("inAppMessagesPaused", false)
+        val inApp = InAppMessagingFeatureConfig.builder()
+            .setUrlHandler(urlHandler)
+            .setEventListener(
+                object : InAppMessageManager.EventListener {
+                    override fun shouldShowMessage(message: InAppMessage): Boolean {
+                        if (inAppMessagesPaused) MarketingCloudEvents.emit("inAppMessageBlocked", describe(message))
+                        return !inAppMessagesPaused
+                    }
+
+                    override fun didShowMessage(message: InAppMessage) {
+                        MarketingCloudEvents.emit("inAppMessageShown", describe(message))
+                    }
+
+                    override fun didCloseMessage(message: InAppMessage, action: InAppMessageCloseAction) {
+                        MarketingCloudEvents.emit(
+                            "inAppMessageClosed",
+                            MarketingCloudEvents.inAppMessageClosed(describe(message), action.actionType.name, action.id),
+                        )
+                    }
+                },
+            )
+            .build()
+
         val inbox = InboxFeatureConfig.builder()
             .setInboxEnabled(true)
             .setMarkMessageReadOnInboxNotificationOpen(
@@ -92,6 +127,7 @@ internal object MarketingCloudSetup {
                 engagementModuleConfig = engagement.build(context)
                 pushFeatureModuleConfig = push
                 inboxFeatureModuleConfig = inbox
+                inAppMessagingFeatureModuleConfig = inApp
             },
         ) { status -> Log.i("MarketingCloud", "SDK initialization: $status") }
         configured = true

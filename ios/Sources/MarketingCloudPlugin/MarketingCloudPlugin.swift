@@ -5,6 +5,7 @@ import SFMCSDK
 import MarketingCloudSDK
 import PushFeatureSDK
 import InboxFeatureSDK
+import InAppMessagingFeatureSDK
 
 @objc(MarketingCloudPlugin)
 public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -33,6 +34,8 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "markAllRead", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "markAllDeleted", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "trackMessageOpened", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setInAppMessagesPaused", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showInAppMessage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setAnalyticsEnabled", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "isAnalyticsEnabled", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setPiAnalyticsEnabled", returnType: CAPPluginReturnPromise),
@@ -45,6 +48,8 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private var configured = false
     private var accessToken = ""
+    /// While true, in-app messages are not shown and emit `inAppMessageBlocked` instead.
+    private var inAppMessagesPaused = false
     private let notificationHandler = MarketingCloudNotificationHandler()
 
     override public func load() {
@@ -94,10 +99,17 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
                 config.getBoolean("markMessageReadOnInboxNotificationOpen", true))
             .build()
 
+        inAppMessagesPaused = config.getBoolean("inAppMessagesPaused", false)
+        let inApp = InAppMessagingFeatureConfigBuilder()
+            .setEventDelegate(self)
+            .setURLHandlingDelegate(self)
+            .build()
+
         let sdkConfig = ConfigBuilder()
             .setEngagement(config: engagement.build())
             .setPushFeature(config: push)
             .setInboxFeature(config: inbox)
+            .setInAppMessagingFeature(config: inApp)
             .build()
 
         self.accessToken = accessToken
@@ -403,6 +415,49 @@ public class MarketingCloudPlugin: CAPPlugin, CAPBridgedPlugin {
         return result
     }
 
+    // MARK: - In-app messages
+
+    @objc func setInAppMessagesPaused(_ call: CAPPluginCall) {
+        guard let paused = call.getBool("paused") else {
+            call.reject("paused is required")
+            return
+        }
+        guard ready(call) else { return }
+        inAppMessagesPaused = paused
+        call.resolve()
+    }
+
+    @objc func showInAppMessage(_ call: CAPPluginCall) {
+        guard let id = required(call, "id"), ready(call) else { return }
+        InAppMessagingFeature.requestSdk { api in
+            guard let api = api else {
+                call.reject("In-app messaging module is unavailable")
+                return
+            }
+            api.showInAppMessage(messageId: id)
+            call.resolve()
+        }
+    }
+
+    static func inAppMessage(id: String, title: String?, body: String?) -> [String: Any] {
+        var result: [String: Any] = ["id": id]
+        if let title = title, !title.isEmpty { result["title"] = title }
+        if let body = body, !body.isEmpty { result["body"] = body }
+        return result
+    }
+
+    static func inAppMessageClosed(_ message: [String: Any], reason: InAppMessageDismissReason?, buttonId: String?) -> [String: Any] {
+        var result = message
+        switch reason {
+        case .auto: result["reason"] = "auto"
+        case .button: result["reason"] = "button"
+        case .closed: result["reason"] = "closed"
+        default: result["reason"] = "unknown"
+        }
+        if let buttonId = buttonId, !buttonId.isEmpty { result["buttonId"] = buttonId }
+        return result
+    }
+
     // MARK: - Analytics
 
     @objc func setAnalyticsEnabled(_ call: CAPPluginCall) {
@@ -529,5 +584,24 @@ extension MarketingCloudPlugin: URLHandlingDelegate {
 extension MarketingCloudPlugin: InboxResponseDelegate {
     public func inboxMessagesDidChange(_ messages: [any InboxMessage], source: MessageProducer) {
         emit("inboxUpdated")
+    }
+}
+
+extension MarketingCloudPlugin: InAppMessageEventDelegate {
+    private func describe(_ message: any InAppMessageDetails) -> [String: Any] {
+        Self.inAppMessage(id: message.id, title: message.title?.text, body: message.body?.text)
+    }
+
+    public func shouldShow(inAppMessage message: any InAppMessageDetails) -> Bool {
+        if inAppMessagesPaused { emit("inAppMessageBlocked", describe(message)) }
+        return !inAppMessagesPaused
+    }
+
+    public func didShow(inAppMessage message: any InAppMessageDetails) {
+        emit("inAppMessageShown", describe(message))
+    }
+
+    public func didClose(inAppMessage message: any InAppMessageDetails, action: InAppMessageCloseAction) {
+        emit("inAppMessageClosed", Self.inAppMessageClosed(describe(message), reason: action.getDismissReason(), buttonId: action.getId()))
     }
 }

@@ -14,7 +14,8 @@ let package = Package(
         .package(url: "https://github.com/salesforce-marketingcloud/sfmc-sdk-ios", .upToNextMinor(from: "5.0.0")),
         .package(url: "https://github.com/salesforce-marketingcloud/MarketingCloudSDK-iOS", from: "12.0.0"),
         .package(url: "https://github.com/salesforce-marketingcloud/push-feature-sdk-ios", from: "3.0.0"),
-        .package(url: "https://github.com/salesforce-marketingcloud/inbox-feature-sdk-ios", from: "1.0.0")
+        .package(url: "https://github.com/salesforce-marketingcloud/inbox-feature-sdk-ios", from: "1.0.0"),
+        .package(url: "https://github.com/salesforce-marketingcloud/iam-feature-sdk-ios", from: "2.0.0")
     ],
     targets: [
         .target(
@@ -24,7 +25,8 @@ let package = Package(
                 .product(name: "SFMCSDK", package: "sfmc-sdk-ios"),
                 .product(name: "MarketingCloudSDK", package: "MarketingCloudSDK-iOS"),
                 .product(name: "PushFeatureSDK", package: "push-feature-sdk-ios"),
-                .product(name: "InboxFeatureSDK", package: "inbox-feature-sdk-ios")
+                .product(name: "InboxFeatureSDK", package: "inbox-feature-sdk-ios"),
+                .product(name: "InAppMessagingFeatureSDK", package: "iam-feature-sdk-ios")
             ],
             path: "ios/Sources/MarketingCloudPlugin"),
         .testTarget(

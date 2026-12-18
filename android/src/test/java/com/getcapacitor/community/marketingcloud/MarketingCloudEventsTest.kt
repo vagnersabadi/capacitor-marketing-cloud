@@ -64,6 +64,26 @@ class MarketingCloudEventsTest {
     }
 
     @Test
+    fun mapsAnInAppMessage() {
+        val result = MarketingCloudEvents.inAppMessage("iam-1", "Title", "")
+        assertEquals("iam-1", result.getString("id"))
+        assertEquals("Title", result.getString("title"))
+        assertEquals(false, result.has("body"))
+    }
+
+    @Test
+    fun mapsTheCloseReason() {
+        fun closed(reason: String?, button: String?) =
+            MarketingCloudEvents.inAppMessageClosed(MarketingCloudEvents.inAppMessage("iam-1", null, null), reason, button)
+        assertEquals("button", closed("BUTTON", "b1").getString("reason"))
+        assertEquals("b1", closed("BUTTON", "b1").getString("buttonId"))
+        assertEquals("auto", closed("AUTO", null).getString("reason"))
+        assertEquals(false, closed("AUTO", null).has("buttonId"))
+        assertEquals("unknown", closed("UNKNOWN", null).getString("reason"))
+        assertEquals("unknown", closed(null, "").getString("reason"))
+    }
+
+    @Test
     fun mapsARegistration() {
         val result = MarketingCloudEvents.registration(
             "device-1",
