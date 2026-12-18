@@ -17,5 +17,6 @@ Pod::Spec.new do |s|
   s.dependency 'MarketingCloud-SFMCSdk', '~> 5.0.0'
   s.dependency 'SFPushFeatureSDK', '~> 3.0'
   s.dependency 'SFInboxFeatureSDK', '~> 1.0'
+  s.dependency 'SFInAppMessagingFeatureSDK', '~> 2.0'
   s.swift_version = '5.1'
 end

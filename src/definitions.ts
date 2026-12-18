@@ -19,6 +19,13 @@ declare module '@capacitor/cli' {
       delayRegistrationUntilContactKeyIsSet?: boolean;
       /** @default true */
       markMessageReadOnInboxNotificationOpen?: boolean;
+      /**
+       * Hold in-app messages from app launch until `setInAppMessagesPaused({ paused: false })`,
+       * for example during onboarding.
+       *
+       * @default false
+       */
+      inAppMessagesPaused?: boolean;
       /** Android: drawable or mipmap resource name of the notification small icon. */
       androidSmallIcon?: string;
       /**
@@ -63,6 +70,19 @@ export interface InboxMessage {
   deleted: boolean;
 }
 
+export interface InAppMessageEvent {
+  id: string;
+  title?: string;
+  body?: string;
+}
+
+export interface InAppMessageClosedEvent extends InAppMessageEvent {
+  /** `auto` when the display time ran out, `button` for a message button, `closed` for the close button or a swipe. */
+  reason: 'auto' | 'button' | 'closed' | 'unknown';
+  /** The button that closed the message, when the SDK reports one. */
+  buttonId?: string;
+}
+
 export type InboxFilter = 'all' | 'unread' | 'read' | 'deleted';
 
 export type LogLevel = 'debug' | 'warn' | 'error' | 'none';
@@ -96,6 +116,14 @@ export interface MarketingCloudPlugin {
   markAllDeleted(): Promise<void>;
   trackMessageOpened(options: { id: string }): Promise<void>;
 
+  /**
+   * While paused, the SDK does not show in-app messages. Each message it would have shown emits
+   * `inAppMessageBlocked`, and can be shown later with `showInAppMessage()`. The state is kept in memory only.
+   */
+  setInAppMessagesPaused(options: { paused: boolean }): Promise<void>;
+  /** Show an in-app message the SDK has downloaded, for example one that was blocked while paused. */
+  showInAppMessage(options: { id: string }): Promise<void>;
+
   getDeviceId(): Promise<{ deviceId: string | null }>;
   setLogLevel(options: { level: LogLevel }): Promise<void>;
   /**
@@ -119,5 +147,20 @@ export interface MarketingCloudPlugin {
   addListener(eventName: 'urlAction', listenerFunc: (event: UrlActionEvent) => void): Promise<PluginListenerHandle>;
   /** The inbox changed. Call `getMessages()` again. */
   addListener(eventName: 'inboxUpdated', listenerFunc: () => void): Promise<PluginListenerHandle>;
+  /** An in-app message appeared. */
+  addListener(
+    eventName: 'inAppMessageShown',
+    listenerFunc: (message: InAppMessageEvent) => void,
+  ): Promise<PluginListenerHandle>;
+  /** An in-app message closed. Button URLs also arrive as `urlAction`. */
+  addListener(
+    eventName: 'inAppMessageClosed',
+    listenerFunc: (message: InAppMessageClosedEvent) => void,
+  ): Promise<PluginListenerHandle>;
+  /** An in-app message was not shown because in-app messages are paused. */
+  addListener(
+    eventName: 'inAppMessageBlocked',
+    listenerFunc: (message: InAppMessageEvent) => void,
+  ): Promise<PluginListenerHandle>;
   removeAllListeners(): Promise<void>;
 }

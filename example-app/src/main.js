@@ -64,6 +64,11 @@ const groups = {
     markDeleted: () => MarketingCloud.markDeleted({ id: value('messageId') }),
     trackMessageOpened: () => MarketingCloud.trackMessageOpened({ id: value('messageId') }),
   },
+  'In-app messages': {
+    'setInAppMessagesPaused(true)': () => MarketingCloud.setInAppMessagesPaused({ paused: true }),
+    'setInAppMessagesPaused(false)': () => MarketingCloud.setInAppMessagesPaused({ paused: false }),
+    showInAppMessage: () => MarketingCloud.showInAppMessage({ id: value('messageId') }),
+  },
   Diagnostics: {
     getDeviceId: checks.getDeviceId,
     getSdkState: checks.getSdkState,
@@ -89,7 +94,7 @@ $('check-all').addEventListener('click', async () => {
 });
 $('clear').addEventListener('click', () => ($('log').textContent = ''));
 
-for (const event of ['notificationReceived', 'notificationOpened', 'urlAction', 'inboxUpdated']) {
+for (const event of ['notificationReceived', 'notificationOpened', 'urlAction', 'inboxUpdated', 'inAppMessageShown', 'inAppMessageClosed', 'inAppMessageBlocked']) {
   MarketingCloud.addListener(event, (data) => log(`• ${event} ${JSON.stringify(data ?? null)}`)).catch((error) =>
     log(`✗ addListener(${event}) ${error.message}`),
   );
