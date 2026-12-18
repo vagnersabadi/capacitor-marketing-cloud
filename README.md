@@ -14,7 +14,7 @@ Early draft (0.1.0), not published.
 - Unit tests cover event buffering, message mapping and API parity between platforms. They do not contact Marketing Cloud.
 - The [example app](example-app/README.md) runs on an Android 15 emulator and an iOS 26.5 simulator. Permissions, contact key, tags and inbox calls were checked with placeholder credentials.
 - **Push delivery and a real inbox have not been tested**, and nothing has run on a physical device yet.
-- Not included yet: In-App Messaging, geofence/beacon, analytics controls and custom events.
+- Not included yet: In-App Messaging and geofence/beacon.
 
 Requirements: Capacitor 9, Node 24+, Android minSdk 26 and compileSdk 37, iOS 16+. Built with Xcode 26.5; other versions have not been tested.
 
@@ -122,6 +122,11 @@ const { messages } = await MarketingCloud.getMessages({ filter: 'unread' });
 * [`markAllRead()`](#markallread)
 * [`markAllDeleted()`](#markalldeleted)
 * [`trackMessageOpened(...)`](#trackmessageopened)
+* [`setAnalyticsEnabled(...)`](#setanalyticsenabled)
+* [`isAnalyticsEnabled()`](#isanalyticsenabled)
+* [`setPiAnalyticsEnabled(...)`](#setpianalyticsenabled)
+* [`isPiAnalyticsEnabled()`](#ispianalyticsenabled)
+* [`trackEvent(...)`](#trackevent)
 * [`getDeviceId()`](#getdeviceid)
 * [`setLogLevel(...)`](#setloglevel)
 * [`getSdkState()`](#getsdkstate)
@@ -399,6 +404,76 @@ trackMessageOpened(options: { id: string; }) => Promise<void>
 | Param         | Type                         |
 | ------------- | ---------------------------- |
 | **`options`** | <code>{ id: string; }</code> |
+
+--------------------
+
+
+### setAnalyticsEnabled(...)
+
+```typescript
+setAnalyticsEnabled(options: { enabled: boolean; }) => Promise<void>
+```
+
+Turn Marketing Cloud analytics on or off at runtime. This overrides `analyticsEnabled` in
+`capacitor.config`. Turning it off makes the SDK discard the analytics it has stored.
+
+| Param         | Type                               |
+| ------------- | ---------------------------------- |
+| **`options`** | <code>{ enabled: boolean; }</code> |
+
+--------------------
+
+
+### isAnalyticsEnabled()
+
+```typescript
+isAnalyticsEnabled() => Promise<{ enabled: boolean; }>
+```
+
+**Returns:** <code>Promise&lt;{ enabled: boolean; }&gt;</code>
+
+--------------------
+
+
+### setPiAnalyticsEnabled(...)
+
+```typescript
+setPiAnalyticsEnabled(options: { enabled: boolean; }) => Promise<void>
+```
+
+Turn Predictive Intelligence (Einstein) analytics on or off at runtime. This overrides
+`piAnalyticsEnabled` in `capacitor.config`.
+
+| Param         | Type                               |
+| ------------- | ---------------------------------- |
+| **`options`** | <code>{ enabled: boolean; }</code> |
+
+--------------------
+
+
+### isPiAnalyticsEnabled()
+
+```typescript
+isPiAnalyticsEnabled() => Promise<{ enabled: boolean; }>
+```
+
+**Returns:** <code>Promise&lt;{ enabled: boolean; }&gt;</code>
+
+--------------------
+
+
+### trackEvent(...)
+
+```typescript
+trackEvent(options: { name: string; attributes?: { [key: string]: string | number | boolean; } | undefined; }) => Promise<void>
+```
+
+Send a custom event, for example to trigger a journey or an in-app message.
+Attribute values must be strings, numbers or booleans.
+
+| Param         | Type                                                                                         |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| **`options`** | <code>{ name: string; attributes?: { [key: string]: string \| number \| boolean; }; }</code> |
 
 --------------------
 
